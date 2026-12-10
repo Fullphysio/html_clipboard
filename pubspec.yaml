@@ -2,7 +2,7 @@ name: html_clipboard
 description: >-
   Write text/html and text/plain to the system clipboard in one call on web,
   iOS and Android, so a paste into Word, Gmail or Docs keeps the formatting.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/Fullphysio/html_clipboard
 environment:
   sdk: ^3.11.0

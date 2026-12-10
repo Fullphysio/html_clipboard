@@ -3,6 +3,7 @@ package com.fullphysio.html_clipboard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.PersistableBundle
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -34,7 +35,13 @@ class HtmlClipboardPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             return
         }
         try {
-            manager.setPrimaryClip(ClipData.newHtmlText("html_clipboard", plainText, html))
+            val clip = ClipData.newHtmlText("html_clipboard", plainText, html)
+            if (call.argument<Boolean>("sensitive") == true) {
+                clip.description.extras = PersistableBundle().apply {
+                    putBoolean("android.content.extra.IS_SENSITIVE", true)
+                }
+            }
+            manager.setPrimaryClip(clip)
             result.success(null)
         } catch (e: Exception) {
             result.error("write_failed", "Clipboard write failed: ${e.message}", null)

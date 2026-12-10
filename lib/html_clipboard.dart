@@ -9,16 +9,21 @@ class HtmlClipboard {
 
   static const MethodChannel _channel = MethodChannel('html_clipboard');
 
-  static Future<void> write({required String html, required String plainText}) {
+  static Future<void> write({
+    required String html,
+    required String plainText,
+    bool sensitive = false,
+  }) {
     if (kIsWeb) {
       return writeWebClipboard(html: html, plainText: plainText);
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.iOS:
       case TargetPlatform.android:
-        return _channel.invokeMethod<void>('write', <String, String>{
+        return _channel.invokeMethod<void>('write', <String, Object>{
           'html': html,
           'plainText': plainText,
+          'sensitive': sensitive,
         });
       case TargetPlatform.fuchsia:
       case TargetPlatform.linux:

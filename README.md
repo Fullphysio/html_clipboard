@@ -37,4 +37,8 @@ Safari accepts the write only inside a user gesture. Call `HtmlClipboard.write` 
 ## Errors
 
 - Web: the future completes with a `StateError` when `navigator.clipboard` is missing (insecure context), or when the browser refuses the write.
-- iOS and Android: the future completes with a `PlatformException`.
+- Android: the future completes with a `PlatformException` when the clipboard service is missing or the write fails. iOS writes never fail.
+
+## Sensitive content
+
+Pass `sensitive: true` for personal or health data. On Android 13+ the system then hides the content in its clipboard preview. Other platforms ignore it.

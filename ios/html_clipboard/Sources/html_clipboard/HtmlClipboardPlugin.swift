@@ -12,9 +12,9 @@ public class HtmlClipboardPlugin: NSObject, FlutterPlugin {
             result(FlutterMethodNotImplemented)
             return
         }
-        guard let args = call.arguments as? [String: String],
-              let html = args["html"],
-              let plainText = args["plainText"] else {
+        guard let args = call.arguments as? [String: Any],
+              let html = args["html"] as? String,
+              let plainText = args["plainText"] as? String else {
             result(FlutterError(code: "invalid_arguments", message: "write needs html and plainText", details: nil))
             return
         }
