@@ -1,0 +1,40 @@
+# html_clipboard
+
+Write `text/html` and `text/plain` to the clipboard in one call. A paste into Word, Gmail or Google Docs keeps the formatting. A paste into a plain field gets the text.
+
+```dart
+await HtmlClipboard.write(
+  html: '<h2>Title</h2><p>Body</p>',
+  plainText: 'Title\nBody',
+);
+```
+
+## Why
+
+Flutter's `Clipboard.setData` writes plain text only. This package adds the HTML flavor with no native binaries. It supports Swift Package Manager and CocoaPods, and its web code compiles to wasm.
+
+## API
+
+`HtmlClipboard.write({required String html, required String plainText})` returns a `Future<void>`.
+
+- It puts both flavors on the clipboard in one operation.
+- A paste target that reads HTML gets `html`. Any other target gets `plainText`.
+- On a platform without HTML support, only `plainText` is written.
+
+## Platforms
+
+| Platform | Implementation |
+| --- | --- |
+| Web | `navigator.clipboard.write` with a `ClipboardItem` holding both types; `writeText` when the browser has no HTML `ClipboardItem` |
+| iOS | `UIPasteboard.setItems` with `public.html` and `public.utf8-plain-text` |
+| Android | `ClipData.newHtmlText` |
+| Others | `Clipboard.setData` with the plain text |
+
+## Safari
+
+Safari accepts the write only inside a user gesture. Call `HtmlClipboard.write` straight from the tap handler, with no `await` before it. The web code starts the write synchronously, then awaits the result.
+
+## Errors
+
+- Web: the future completes with a `StateError` when `navigator.clipboard` is missing (insecure context), or when the browser refuses the write.
+- iOS and Android: the future completes with a `PlatformException`.
