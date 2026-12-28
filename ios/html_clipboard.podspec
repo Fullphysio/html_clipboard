@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'html_clipboard'
-  s.version          = '0.1.0'
+  s.version          = '0.1.2'
   s.summary          = 'Write text/html and text/plain to the clipboard in one call.'
   s.description      = 'Flutter plugin that puts HTML and plain text on the system clipboard together.'
   s.homepage         = 'https://github.com/Fullphysio/html_clipboard'

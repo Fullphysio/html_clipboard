@@ -1,0 +1,10 @@
+# When this file exists pub uses it INSTEAD of .gitignore, so it repeats those
+# entries.
+.dart_tool/
+build/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+
+.github/

@@ -9,13 +9,28 @@ await HtmlClipboard.write(
 );
 ```
 
+## Install
+
+```
+flutter pub add html_clipboard
+```
+
+It needs Flutter 3.44 or later.
+
 ## Why
 
-Flutter's `Clipboard.setData` writes plain text only. This package adds the HTML flavor with no native binaries. It supports Swift Package Manager and CocoaPods, and its web code compiles to wasm.
+Flutter's `Clipboard.setData` writes plain text only. This package adds the HTML flavor, and does nothing else:
+
+- It works in web builds compiled to JavaScript and to wasm.
+- It supports Swift Package Manager and CocoaPods, and downloads no prebuilt binary.
+- It can mark the content as sensitive on Android 13 and later.
+- It keeps no copy of the content.
+
+It does not read the clipboard, and it does not write HTML on macOS, Windows or Linux. If you need that, or images and files, use [`super_clipboard`](https://pub.dev/packages/super_clipboard) or [`clipboard`](https://pub.dev/packages/clipboard).
 
 ## API
 
-`HtmlClipboard.write({required String html, required String plainText})` returns a `Future<void>`.
+`HtmlClipboard.write({required String html, required String plainText, bool sensitive = false})` returns a `Future<void>`.
 
 - It puts both flavors on the clipboard in one operation.
 - A paste target that reads HTML gets `html`. Any other target gets `plainText`.

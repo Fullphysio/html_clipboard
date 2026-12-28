@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, to catch breakage from new SDK or dependency releases.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Analyze & test (Flutter ${{ matrix.flutter }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The floor declared in pubspec.yaml, plus current stable.
+        flutter: ['3.44.0', '']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter }}
+      - run: flutter pub get
+      - name: Check formatting
+        if: matrix.flutter == ''
+        run: dart format --output=none --set-exit-if-changed lib test example/lib
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter test --platform chrome
+      - if: matrix.flutter == ''
+        run: dart pub publish --dry-run
+
+  build:
+    name: Build example (${{ matrix.target }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: web, os: ubuntu-latest, args: 'web --wasm' }
+          - { target: android, os: ubuntu-latest, args: 'apk --debug' }
+          - { target: ios-spm, os: macos-latest, args: 'ios --simulator --debug', spm: '--enable-swift-package-manager' }
+          - { target: ios-cocoapods, os: macos-latest, args: 'ios --simulator --debug', spm: '--no-enable-swift-package-manager' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.target == 'android'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+      - if: matrix.spm
+        run: flutter config ${{ matrix.spm }}
+      - working-directory: example
+        run: flutter build ${{ matrix.args }}
+
+  score:
+    name: pub.dev score
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+      - run: dart pub global activate pana
+      - name: Score must stay at maximum
+        run: dart pub global run pana --no-warning --exit-code-threshold 0 .

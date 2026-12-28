@@ -3,6 +3,7 @@ import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
+/// Starts the browser write before returning, so it stays in the user gesture.
 Future<void> writeWebClipboard({
   required String html,
   required String plainText,

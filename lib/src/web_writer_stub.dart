@@ -1,3 +1,4 @@
+/// Stands in for the web implementation on native platforms.
 Future<void> writeWebClipboard({
   required String html,
   required String plainText,
