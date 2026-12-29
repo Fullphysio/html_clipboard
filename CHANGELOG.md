@@ -2,6 +2,7 @@
 
 - First release on pub.dev.
 - The minimum Flutter version is now 3.44, the first release that supports the Android and Swift Package Manager build files of this package.
+- Android: compiles against SDK 36, so apps on Flutter's default SDK can use it.
 - Added API documentation, tests and an example app.
 
 ## 0.1.1

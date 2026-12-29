@@ -28,7 +28,7 @@ plugins {
 android {
     namespace = "com.fullphysio.html_clipboard"
 
-    compileSdk = 37
+    compileSdk = 36
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -51,11 +51,12 @@ jobs:
         include:
           - { target: web, os: ubuntu-latest, args: 'web --wasm' }
           - { target: android, os: ubuntu-latest, args: 'apk --debug' }
+          - { target: android-floor, os: ubuntu-latest, args: 'apk --debug', flutter: '3.44.0' }
           - { target: ios-spm, os: macos-latest, args: 'ios --simulator --debug', spm: '--enable-swift-package-manager' }
           - { target: ios-cocoapods, os: macos-latest, args: 'ios --simulator --debug', spm: '--no-enable-swift-package-manager' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - if: matrix.target == 'android'
+      - if: startsWith(matrix.target, 'android')
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
@@ -63,6 +64,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: ${{ matrix.flutter }}
       - if: matrix.spm
         run: flutter config ${{ matrix.spm }}
       - working-directory: example
